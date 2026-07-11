@@ -8,7 +8,7 @@
 | Backend | Django, Django REST Framework, Django Channels and ingestion workers |
 | Database | MySQL databases with project routing for Masvingo and Mutare |
 | Asset twin | Tank/device configuration plus current and historical level, volume, flow, alarm, location and connectivity state |
-| Analytics | Calibrations, threshold alarms, trends and reports; predictive AI is planned |
+| Analytics | Calibrations, threshold alarms, trends and reports; Ollama/Qwen2 predictive integration is in progress |
 | Integrations | MQTT gateways, ChirpStack/LoRaWAN, Redis, email, Nginx and systemd |
 | Security | Token/session authentication, 2FA support, project scoping, role checks, environment-based secrets |
 | Monitoring | Health endpoint, message audit records, gateway status, application logs and alarm events |
@@ -25,4 +25,4 @@
 
 ## Digital-twin boundary
 
-The current twin is a data twin: it represents identity, configuration, position, live state, history, and alarms for physical water assets. Hydraulic simulation, what-if control simulation, forecasting, and optimisation are future modules. This boundary prevents the dashboard from being misrepresented as a completed predictive twin.
+The current twin is a data twin: it represents identity, configuration, position, live state, history, and alarms for physical water assets. The Qwen2 integration is intended to add forecast state, anomaly evidence, and explanatory recommendations. Those capabilities remain outside the operational boundary until the runtime, API, persistence, validation, and interface work is committed and tested. Hydraulic simulation and autonomous optimisation remain future modules.

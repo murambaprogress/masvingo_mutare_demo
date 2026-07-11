@@ -4,7 +4,7 @@
 
 HydroTwin AI is a working water telemetry platform demonstrated with Masvingo and Mutare configurations in Zimbabwe. It connects tank-level and flow sensors to operational dashboards so authorised teams can monitor infrastructure, inspect history, receive alarms, and produce reports.
 
-> Current maturity: working IoT monitoring MVP. The repository contains rules-based analytics and the data foundation for predictive AI. Forecasting and anomaly-detection models are planned work and are not represented as completed or validated.
+> Current maturity: working IoT monitoring MVP with an Ollama/Qwen2 predictive-analytics module actively being integrated. The repository currently contains the telemetry foundation and rules-based analytics; the Qwen2 runtime, forecast endpoints, validation results, and dashboard outputs are not yet included in this version.
 
 ## Technical objective
 
@@ -35,7 +35,9 @@ flowchart LR
   WS --> UI
   DB --> A[Rules, trends and reports]
   A --> UI
-  F[Planned forecasting and anomaly models] -. human-reviewed recommendations .-> UI
+  DB -. read-only historical windows .-> W[(Analytics warehouse)]
+  W -. integration in progress .-> Q[Ollama / Qwen2 analytics]
+  Q -. validated forecasts and anomalies .-> UI
   AUTH[Authentication, roles and project scope] --> API
   MON[Logs and health monitoring] --> I
   MON --> API
@@ -45,7 +47,7 @@ More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Data and AI method
 
-The application processes timestamped telemetry supplied by installed sensors and gateways. Demonstration JSON is synthetic/sample data and is labelled accordingly. Current alerts and summaries are deterministic analytics, not machine learning. Planned AI work will forecast tank state and flag anomalous usage; it requires baseline comparison, error metrics, false-alarm testing, and operator approval before action. See [docs/DATA_AND_AI.md](docs/DATA_AND_AI.md).
+The application processes timestamped telemetry supplied by installed sensors and gateways. Demonstration JSON is synthetic/sample data and is labelled accordingly. Current alerts and summaries are deterministic analytics, not machine learning. The module being integrated will run Qwen2 locally through Ollama, using read-only historical windows from the operational database and analytics warehouse to produce structured forecasts, anomaly flags, and explanations. It will only be marked operational after endpoint, baseline, error-metric, false-alarm, and human-review evidence is committed. See [docs/AI_INTEGRATION.md](docs/AI_INTEGRATION.md) and [docs/DATA_AND_AI.md](docs/DATA_AND_AI.md).
 
 ## Local setup
 
@@ -88,6 +90,7 @@ Deployment configuration is in `deployment/`. Hosting topology, monitoring, reco
 
 - [Architecture](docs/ARCHITECTURE.md)
 - [Data and AI disclosure](docs/DATA_AND_AI.md)
+- [Ollama/Qwen2 integration specification](docs/AI_INTEGRATION.md)
 - [Security and responsible AI](docs/SECURITY_AND_RESPONSIBLE_AI.md)
 - [Testing and validation](docs/TESTING.md)
 - [Demo script](docs/DEMO_SCRIPT.md)

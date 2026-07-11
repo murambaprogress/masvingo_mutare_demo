@@ -8,15 +8,17 @@ Files under `frontend/client/src/data/sample/` are synthetic samples used for in
 
 Potential quality limitations include calibration error, drift, missing packets, duplicate payloads, clock skew, gateway outages, incorrect tank geometry, and incomplete maintenance records. Raw payload retention and calibrated fields support later audit and correction.
 
-## AI status and justification
+## AI integration status
 
-No trained predictive model is included in this submission version. Present functionality includes deterministic calibration, thresholds, aggregation, health scoring, and trend visualisation. These are useful analytics but are not claimed as machine learning.
+An Ollama-hosted Qwen2 module is actively being integrated but is not included in this repository version. Present functionality includes deterministic calibration, thresholds, aggregation, health scoring, and trend visualisation. These are useful analytics but are not claimed as machine learning.
 
-The proposed AI module addresses decisions that fixed thresholds cannot handle well:
+The integration is designed to address patterns that fixed thresholds cannot describe well:
 
 - multi-horizon tank-level and depletion-time forecasting;
 - anomaly detection for possible leakage, sensor faults, or unusual demand;
 - ranked recommendations for pumping, inspection, or irrigation scheduling.
+
+Qwen2 will receive bounded, read-only, structured time-series summaries rather than unrestricted database access. Responses must conform to a versioned JSON schema containing horizon, predicted value, confidence/uncertainty, anomaly score, evidence fields, recommended review action, model identifier, and generation timestamp. See `AI_INTEGRATION.md` for the technical contract.
 
 ## Proposed validation gate
 

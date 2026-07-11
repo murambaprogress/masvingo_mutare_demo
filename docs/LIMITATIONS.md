@@ -1,6 +1,6 @@
 # Known limitations
 
-- Predictive forecasting, anomaly detection, optimisation, and hydraulic simulation are planned but not implemented in this repository version.
+- The Ollama/Qwen2 forecasting and anomaly-detection integration is in progress but is not implemented in this repository version. Optimisation and hydraulic simulation are also not implemented.
 - Threshold alerts can indicate abnormal conditions but cannot prove leakage or determine its cause.
 - Included JSON data is synthetic and intended only for interface testing.
 - Live operation requires correctly installed and calibrated sensors, gateway connectivity, MQTT/LoRaWAN infrastructure, MySQL, and Redis.
