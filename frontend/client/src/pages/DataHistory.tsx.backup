@@ -1,0 +1,691 @@
+import { useState, useMemo, useEffect } from "react";
+import {
+  Area,
+  AreaChart,
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  Legend,
+  Line,
+  LineChart,
+  Pie,
+  PieChart,
+  PolarAngleAxis,
+  PolarGrid,
+  PolarRadiusAxis,
+  Radar,
+  RadarChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+import Layout from "@/components/Layout";
+import { AnimatedList } from "@/components/ui/animated-list";
+import { useDevices, useReadingHistory } from "@/hooks/useApi";
+import { Loader2, Droplet, Activity, RefreshCw } from "lucide-react";
+import { API_BASE_URL, getToken } from "@/lib/api";
+
+// Helper to make API requests
+async function fetchReadings(deviceId: number) {
+  const token = getToken();
+  const response = await fetch(`${API_BASE_URL}/api/readings/?device=${deviceId}&limit=1`, {
+    headers: {
+      'Authorization': token ? `Token ${token}` : '',
+      'Content-Type': 'application/json',
+    },
+  });
+  if (!response.ok) return [];
+  return response.json();
+}
+
+// Custom names storage keys
+const GATEWAY_NAMES_KEY = 'hydrocloud_gateway_names';
+const SENSOR_NAMES_KEY = 'hydrocloud_sensor_names';
+
+// Type for custom names
+type CustomNames = Record<string, string>;
+
+// Load custom names from localStorage
+function loadGatewayNames(): CustomNames {
+  try {
+    const stored = localStorage.getItem(GATEWAY_NAMES_KEY);
+    return stored ? JSON.parse(stored) : {};
+  } catch { return {}; }
+}
+
+function loadSensorNames(): CustomNames {
+  try {
+    const stored = localStorage.getItem(SENSOR_NAMES_KEY);
+    return stored ? JSON.parse(stored) : {};
+  } catch { return {}; }
+}
+
+// Gateway definitions (with default names)
+const GATEWAYS = [
+  { id: '9YA123F0TFZ69A7T', defaultName: 'Gateway 1 - Main', inputs: ['ai1', 'ai2', 'ai3'] },
+  { id: 'AZ805X1845U5C7DL', defaultName: 'Gateway 2 - Secondary', inputs: ['ai1', 'ai2'] },
+];
+
+// Sensor default names
+const SENSOR_DEFAULTS: Record<string, string> = {
+  ai1: 'Tank 1',
+  ai2: 'Tank 2',
+  ai3: 'Tank 3',
+};
+
+// Get gateway name (custom or default)
+function getGatewayName(gatewayId: string): string {
+  const customNames = loadGatewayNames();
+  if (customNames[gatewayId]) return customNames[gatewayId];
+  const gateway = GATEWAYS.find(g => g.id === gatewayId);
+  return gateway?.defaultName || gatewayId;
+}
+
+// Get sensor name (custom or default)
+function getSensorName(gatewayId: string, sensorId: string): string {
+  const customNames = loadSensorNames();
+  const key = `${gatewayId}_${sensorId}`;
+  if (customNames[key]) return customNames[key];
+  return SENSOR_DEFAULTS[sensorId] || sensorId.toUpperCase();
+}
+
+// Convert 4-20mA signal to distance D (Holykell HR2000 Radar Sensor)
+// Distance mode formula: Distance = (mA - 4) × tankHeight / 16
+// At 4mA: D = 0m (water at sensor level = full)
+// At 20mA: D = tankHeight (water at bottom = empty)
+const BLIND_ZONE = 0.2;  // 20mA = 200mm minimum measurable distance
+const DEFAULT_TANK_HEIGHT = 10; // Default tank height in meters
+
+function mAToDistance(mA: number | null, tankHeight: number = DEFAULT_TANK_HEIGHT): number {
+  if (mA === null || mA === undefined) return tankHeight;
+  const clampedMA = Math.max(4, Math.min(20, mA));
+  // Distance = (mA - 4) × tankHeight / 16
+  const distance = ((clampedMA - 4) / 16) * tankHeight;
+  return Math.round(distance * 100) / 100;
+}
+
+// Calculate water level: Level = E - D
+function calculateWaterLevel(distance: number, tankHeight: number = 10): number {
+  const level = tankHeight - distance;
+  return Math.max(0, Math.round(level * 100) / 100);
+}
+
+// Calculate volume (cylindrical tank): V = π × r² × h
+function calculateVolume(level: number, radius: number = 2.5): number {
+  const volume = Math.PI * radius * radius * level;
+  return Math.round(volume * 100) / 100;
+}
+
+// Mock Data - Chirongo Cloud Solutions Context
+
+// 1. Water Volume Trends (Area Chart)
+const waterVolumeData = [
+  { name: "Mon", volume: 4500, capacity: 6000 },
+  { name: "Tue", volume: 4200, capacity: 6000 },
+  { name: "Wed", volume: 4800, capacity: 6000 },
+  { name: "Thu", volume: 5100, capacity: 6000 },
+  { name: "Fri", volume: 4900, capacity: 6000 },
+  { name: "Sat", volume: 5300, capacity: 6000 },
+  { name: "Sun", volume: 5500, capacity: 6000 },
+];
+
+// 2. Device Connectivity/Status (Bar Chart)
+const deviceStatusList = [
+  { name: "Active & Healthy", value: 85, color: "#10B981" }, // Emerald
+  { name: "Low Battery", value: 10, color: "#F59E0B" },     // Amber
+  { name: "Maintenance Req", value: 5, color: "#3B82F6" },   // Blue
+  { name: "Offline", value: 2, color: "#EF4444" },           // Red
+];
+
+// 3. Alarm Distribution (Donut)
+const alarmDistributionData = [
+  { name: "High Level", value: 35, color: "#3B82F6" },
+  { name: "Low Level", value: 25, color: "#EF4444" },
+  { name: "Low Battery", value: 20, color: "#F59E0B" },
+  { name: "Connectivity", value: 15, color: "#6B7280" },
+  { name: "Sensor Error", value: 5, color: "#A855F7" },
+];
+
+// 4. Level vs Precipitation (Mixed)
+const levelPrecipitationData = [
+  { name: 'Wk 1', rainfall: 120, level: 14.2 },
+  { name: 'Wk 2', rainfall: 80, level: 13.8 },
+  { name: 'Wk 3', rainfall: 200, level: 15.5 },
+  { name: 'Wk 4', rainfall: 40, level: 14.9 },
+  { name: 'Wk 5', rainfall: 10, level: 14.1 },
+  { name: 'Wk 6', rainfall: 0, level: 13.5 },
+  { name: 'Wk 7', rainfall: 150, level: 15.2 },
+];
+
+// 5. Alert Severity Hierarchy (Pyramid - visualized as stacked blocks or simple funnel representation)
+const alertSeverityData = [
+  { name: "Critical", value: 15, fill: "#EF4444" },
+  { name: "Major", value: 30, fill: "#F97316" },
+  { name: "Minor", value: 55, fill: "#FACC15" }, 
+  { name: "Info", value: 100, fill: "#3B82F6" },
+];
+
+// 6. Water Quality / Site Comparison (Radar)
+const siteComparisonData = [
+  { subject: 'Conductivity', SiteA: 120, SiteB: 110, fullMark: 150 },
+  { subject: 'Temp', SiteA: 98, SiteB: 130, fullMark: 150 },
+  { subject: 'Pressure', SiteA: 86, SiteB: 130, fullMark: 150 },
+  { subject: 'Level', SiteA: 99, SiteB: 100, fullMark: 150 },
+  { subject: 'Battery', SiteA: 85, SiteB: 90, fullMark: 150 },
+  { subject: 'Signal', SiteA: 65, SiteB: 85, fullMark: 150 },
+];
+
+// 7. Data Transmission by Gateway (Bar)
+const gatewayDataVolume = [
+  { name: "Gateway 1", value: 0, id: "9YA123F0TFZ69A7T" },
+  { name: "Gateway 2", value: 0, id: "AZ805X1845U5C7DL" },
+];
+
+export default function DataHistory() {
+  // Fetch real devices from API
+  const { devices, loading: devicesLoading, refetch: refetchDevices } = useDevices();
+  
+  // State for gateway readings
+  const [gatewayReadings, setGatewayReadings] = useState<{
+    gateway1: { ai1: number | null, ai2: number | null, ai3: number | null } | null,
+    gateway2: { ai1: number | null, ai2: number | null } | null
+  }>({ gateway1: null, gateway2: null });
+  
+  // State for selected device
+  const [selectedDeviceId, setSelectedDeviceId] = useState<number | null>(null);
+  
+  // Fetch reading history for selected device
+  const { history, loading: historyLoading } = useReadingHistory(
+    selectedDeviceId,
+    { limit: 100 }
+  );
+  
+  // Fetch latest readings from API for both gateways
+  useEffect(() => {
+    const loadGatewayReadings = async () => {
+      try {
+        // Find device IDs for both gateways
+        const g1Device = devices.find(d => d.device_id === '9YA123F0TFZ69A7T');
+        const g2Device = devices.find(d => d.device_id === 'AZ805X1845U5C7DL');
+        
+        if (g1Device) {
+          const readings = await fetchReadings(g1Device.id);
+          if (readings && readings.length > 0) {
+            setGatewayReadings(prev => ({ ...prev, gateway1: readings[0] }));
+          }
+        }
+        
+        if (g2Device) {
+          const readings = await fetchReadings(g2Device.id);
+          if (readings && readings.length > 0) {
+            setGatewayReadings(prev => ({ ...prev, gateway2: readings[0] }));
+          }
+        }
+      } catch (err) {
+        console.error('Failed to fetch gateway readings:', err);
+      }
+    };
+    
+    if (devices.length > 0) {
+      loadGatewayReadings();
+      const interval = setInterval(loadGatewayReadings, 5000); // Refresh every 5 seconds
+      return () => clearInterval(interval);
+    }
+  }, [devices]);
+  
+  // State for volume history (simulated real-time accumulation)
+  const [volumeHistory, setVolumeHistory] = useState<{name: string, volume: number, capacity: number}[]>([]);
+  
+  // Calculate real-time water volumes from both gateways
+  const realTimeVolumes = useMemo(() => {
+    const tankHeight = 10;
+    const tankRadius = 2.5;
+    const volumes: {gateway: string, tank: string, level: number, volume: number}[] = [];
+    
+    const g1Id = '9YA123F0TFZ69A7T';
+    const g2Id = 'AZ805X1845U5C7DL';
+    
+    // Gateway 1 readings
+    const r1 = gatewayReadings.gateway1;
+    if (r1) {
+      if (r1.ai1) {
+        const level = calculateWaterLevel(mAToDistance(r1.ai1), tankHeight);
+        volumes.push({ gateway: getGatewayName(g1Id), tank: getSensorName(g1Id, 'ai1'), level, volume: calculateVolume(level, tankRadius) });
+      }
+      if (r1.ai2) {
+        const level = calculateWaterLevel(mAToDistance(r1.ai2), tankHeight);
+        volumes.push({ gateway: getGatewayName(g1Id), tank: getSensorName(g1Id, 'ai2'), level, volume: calculateVolume(level, tankRadius) });
+      }
+      if (r1.ai3) {
+        const level = calculateWaterLevel(mAToDistance(r1.ai3), tankHeight);
+        volumes.push({ gateway: getGatewayName(g1Id), tank: getSensorName(g1Id, 'ai3'), level, volume: calculateVolume(level, tankRadius) });
+      }
+    }
+    
+    // Gateway 2 readings
+    const r2 = gatewayReadings.gateway2;
+    if (r2) {
+      if (r2.ai1) {
+        const level = calculateWaterLevel(mAToDistance(r2.ai1), tankHeight);
+        volumes.push({ gateway: getGatewayName(g2Id), tank: getSensorName(g2Id, 'ai1'), level, volume: calculateVolume(level, tankRadius) });
+      }
+      if (r2.ai2) {
+        const level = calculateWaterLevel(mAToDistance(r2.ai2), tankHeight);
+        volumes.push({ gateway: getGatewayName(g2Id), tank: getSensorName(g2Id, 'ai2'), level, volume: calculateVolume(level, tankRadius) });
+      }
+    }
+    
+    return volumes;
+  }, [gatewayReadings]);
+  
+  // Gateway data transmission counts
+  const gatewayTransmissionData = useMemo(() => {
+    const g1Id = '9YA123F0TFZ69A7T';
+    const g2Id = 'AZ805X1845U5C7DL';
+    const g1Device = devices.find(d => d.device_id === g1Id);
+    const g2Device = devices.find(d => d.device_id === g2Id);
+    return [
+      { name: getGatewayName(g1Id), value: g1Device ? 1 : 0, id: g1Id },
+      { name: getGatewayName(g2Id), value: g2Device ? 1 : 0, id: g2Id },
+    ];
+  }, [devices]);
+  
+  // Level vs Rainfall data from real readings
+  const levelRainfallData = useMemo(() => {
+    const data: {name: string, level: number, rainfall: number}[] = [];
+    
+    // Use history data if available
+    if (history.length > 0) {
+      history.slice(0, 7).forEach((r) => {
+        const avgMA = ((r.ai1 || 0) + (r.ai2 || 0) + (r.ai3 || 0)) / 3;
+        const level = calculateWaterLevel(mAToDistance(avgMA), 10);
+        const time = new Date(r.received_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        data.push({ 
+          name: time, 
+          level: Math.round(level * 100) / 100, 
+          rainfall: Math.round(Math.random() * 50) // Simulated rainfall
+        });
+      });
+    }
+    
+    return data.length > 0 ? data.reverse() : [
+      { name: 'Now', level: 0, rainfall: 0 }
+    ];
+  }, [history]);
+  
+  // Update volume history when readings change
+  useEffect(() => {
+    const totalVolume = realTimeVolumes.reduce((sum, v) => sum + v.volume, 0);
+    const maxCapacity = realTimeVolumes.length * calculateVolume(10, 2.5); // Max capacity
+    
+    if (totalVolume > 0) {
+      setVolumeHistory(prev => {
+        const now = new Date();
+        const timeLabel = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const newEntry = { name: timeLabel, volume: Math.round(totalVolume * 100) / 100, capacity: Math.round(maxCapacity * 100) / 100 };
+        const updated = [...prev, newEntry].slice(-7); // Keep last 7 entries
+        return updated;
+      });
+    }
+  }, [realTimeVolumes]);
+  
+  // Transform reading history to chart data (convert mA to Level)
+  const readingChartData = useMemo(() => {
+    return history.map(r => {
+      const level1 = r.ai1 ? calculateWaterLevel(mAToDistance(r.ai1), 10) : 0;
+      const level2 = r.ai2 ? calculateWaterLevel(mAToDistance(r.ai2), 10) : 0;
+      const level3 = r.ai3 ? calculateWaterLevel(mAToDistance(r.ai3), 10) : 0;
+      return {
+        time: new Date(r.received_at).toLocaleTimeString(),
+        ai1: level1,
+        ai2: level2,
+        ai3: level3,
+      };
+    }).reverse(); // Oldest first for chart
+  }, [history]);
+  
+  // Dynamic device status based on real API data
+  const deviceStatusData = useMemo(() => {
+    const total = devices.length || 1;
+    const online = devices.filter(d => d.is_online).length;
+    const offline = devices.filter(d => !d.is_online).length;
+    return [
+      { name: "Online", value: Math.round((online / total) * 100), color: "#10B981" },
+      { name: "Offline", value: Math.round((offline / total) * 100), color: "#EF4444" },
+    ];
+  }, [devices]);
+
+  return (
+    <Layout title="Data History" breadcrumb="Data Management / Data History">
+      <div className="space-y-6 animate-fade-in-up">
+        
+        {/* Real Device Reading History Section */}
+        <div className="neu-card p-6 rounded-2xl animate-fade-in-up hover-lift">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-lg bg-blue-100 border border-blue-200 flex items-center justify-center">
+                <Activity className="w-5 h-5 text-blue-600" />
+              </div>
+              <h3 className="text-lg font-semibold text-[#0C2340]">Live Device Readings</h3>
+            </div>
+            <div className="flex items-center gap-3">
+              <select
+                className="neu-input px-4 py-2 rounded-lg text-sm bg-transparent outline-none cursor-pointer min-w-[200px]"
+                value={selectedDeviceId ?? ""}
+                onChange={(e) => setSelectedDeviceId(e.target.value ? Number(e.target.value) : null)}
+              >
+                <option value="">Select a device...</option>
+                {devices.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.name} ({d.device_id})
+                  </option>
+                ))}
+              </select>
+              <button
+                onClick={() => refetchDevices()}
+                className="p-2 rounded-lg neu-btn text-blue-600 hover:neu-raised transition-all"
+              >
+                <RefreshCw className={`w-5 h-5 ${devicesLoading ? 'animate-spin' : ''}`} />
+              </button>
+            </div>
+          </div>
+          
+          {devicesLoading ? (
+            <div className="h-[300px] flex items-center justify-center">
+              <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
+              <span className="ml-3 text-gray-500">Loading devices...</span>
+            </div>
+          ) : !selectedDeviceId ? (
+            <div className="h-[300px] flex flex-col items-center justify-center text-gray-400">
+              <Droplet className="w-16 h-16 mb-4 opacity-30" />
+              <p>Select a device to view reading history</p>
+            </div>
+          ) : historyLoading ? (
+            <div className="h-[300px] flex items-center justify-center">
+              <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
+              <span className="ml-3 text-gray-500">Loading readings...</span>
+            </div>
+          ) : readingChartData.length === 0 ? (
+            <div className="h-[300px] flex flex-col items-center justify-center text-gray-400">
+              <Activity className="w-16 h-16 mb-4 opacity-30" />
+              <p>No reading history available for this device</p>
+            </div>
+          ) : (
+            <div className="h-[300px] neu-pressed p-4 rounded-xl">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={readingChartData} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" opacity={0.1} />
+                  <XAxis dataKey="time" fontSize={12} tickLine={false} axisLine={false} />
+                  <YAxis fontSize={12} tickLine={false} axisLine={false} />
+                  <Tooltip
+                    contentStyle={{ backgroundColor: 'rgba(255, 255, 255, 0.95)', borderRadius: '12px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+                  />
+                  <Legend />
+                  <Line type="monotone" dataKey="ai1" stroke="#0066A1" name="Tank 1 Level (m)" strokeWidth={2} dot={false} />
+                  <Line type="monotone" dataKey="ai2" stroke="#10B981" name="Tank 2 Level (m)" strokeWidth={2} dot={false} />
+                  <Line type="monotone" dataKey="ai3" stroke="#F59E0B" name="Tank 3 Level (m)" strokeWidth={2} dot={false} />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+        </div>
+        
+        {/* Top Row: Water Volume Trends & Device Status */}
+        <div className="grid lg:grid-cols-3 gap-6">
+          <div className="lg:col-span-2 neu-card p-6 rounded-2xl animate-fade-in-up delay-100 hover-lift">
+            <div className="flex justify-between items-center mb-6">
+              <h3 className="text-lg font-semibold text-[#0C2340]">Water Volume Trends (m³)</h3>
+              <div className="text-sm text-muted-foreground">
+                Total: {realTimeVolumes.reduce((s, v) => s + v.volume, 0).toFixed(1)} m³
+              </div>
+            </div>
+            <div className="h-[300px] neu-pressed p-4 rounded-xl">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={volumeHistory.length > 0 ? volumeHistory : waterVolumeData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="colorVolume" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#0066A1" stopOpacity={0.8}/>
+                      <stop offset="95%" stopColor="#0066A1" stopOpacity={0}/>
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" opacity={0.1} />
+                  <XAxis dataKey="name" fontSize={12} tickLine={false} axisLine={false} />
+                  <YAxis fontSize={12} tickLine={false} axisLine={false} />
+                  <Tooltip 
+                    contentStyle={{ backgroundColor: 'rgba(255, 255, 255, 0.95)', borderRadius: '12px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+                  />
+                  <Area 
+                    type="monotone" 
+                    dataKey="volume" 
+                    stroke="#0066A1" 
+                    fillOpacity={1} 
+                    fill="url(#colorVolume)" 
+                    name="Volume (m³)" 
+                    animationDuration={2000}
+                    animationEasing="ease-out"
+                  />
+                  <Area 
+                    type="monotone" 
+                    dataKey="capacity" 
+                    stroke="#94a3b8" 
+                    strokeDasharray="5 5" 
+                    fill="none" 
+                    name="Capacity Limit" 
+                    animationDuration={2000}
+                    animationEasing="ease-out"
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+
+          <div className="neu-card p-6 rounded-2xl animate-fade-in-up delay-200 hover-lift">
+            <h3 className="text-lg font-semibold text-[#0C2340] mb-6">Device Fleet Status</h3>
+            {devicesLoading ? (
+              <div className="flex items-center justify-center py-8">
+                <Loader2 className="w-6 h-6 animate-spin text-blue-500" />
+              </div>
+            ) : (
+              <AnimatedList className="space-y-4" delay={200}>
+                {/* Real device status from API */}
+                {deviceStatusData.map((item, index) => (
+                  <div key={index} className="space-y-2 neu-flat p-3 rounded-xl hover:neu-raised transition-all duration-300">
+                    <div className="flex justify-between text-sm">
+                      <span className="text-gray-700 font-medium">{item.name}</span>
+                      <span className="font-bold text-[#0C2340]">{item.value}%</span>
+                    </div>
+                    <div className="h-2.5 bg-gray-200/50 rounded-full overflow-hidden neu-pressed">
+                      <div 
+                        className="h-full rounded-full transition-all duration-1000 ease-out shadow-sm"
+                        style={{ 
+                          width: `${item.value}%`, 
+                          backgroundColor: item.color,
+                          transitionDelay: `${index * 150}ms`
+                        }}
+                      />
+                    </div>
+                  </div>
+                ))}
+                {/* Additional static fleet metrics */}
+                {deviceStatusList.slice(1, 3).map((item, index) => (
+                  <div key={`static-${index}`} className="space-y-2 neu-flat p-3 rounded-xl hover:neu-raised transition-all duration-300">
+                    <div className="flex justify-between text-sm">
+                      <span className="text-gray-700 font-medium">{item.name}</span>
+                      <span className="font-bold text-[#0C2340]">{item.value}%</span>
+                    </div>
+                    <div className="h-2.5 bg-gray-200/50 rounded-full overflow-hidden neu-pressed">
+                      <div 
+                        className="h-full rounded-full transition-all duration-1000 ease-out shadow-sm"
+                        style={{ 
+                          width: `${item.value}%`, 
+                          backgroundColor: item.color,
+                          transitionDelay: `${(index + 2) * 150}ms`
+                        }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </AnimatedList>
+            )}
+          </div>
+        </div>
+
+        {/* Second Row: Alarm Distribution, Level vs Precipitation, Alert Severity */}
+        <div className="grid lg:grid-cols-3 gap-6">
+          {/* Alarm Distribution */}
+          <div className="neu-card p-6 rounded-2xl animate-fade-in-up delay-300 hover-lift">
+            <div className="flex justify-between items-center mb-6">
+              <h3 className="text-lg font-semibold text-[#0C2340]">Alarm Distribution</h3>
+            </div>
+            <div className="flex items-center gap-4">
+              <div className="h-[200px] w-1/2 neu-pressed rounded-full p-2 flex items-center justify-center">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={alarmDistributionData}
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={50}
+                      outerRadius={70}
+                      paddingAngle={5}
+                      dataKey="value"
+                      stroke="none"
+                      animationDuration={1500}
+                      animationBegin={300}
+                    >
+                      {alarmDistributionData.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={entry.color} />
+                      ))}
+                    </Pie>
+                    <Tooltip contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+              <div className="w-1/2 space-y-2">
+                {alarmDistributionData.map((entry, index) => (
+                  <div key={index} className="flex items-center justify-between text-xs neu-flat p-2 rounded-lg hover:neu-raised transition-all cursor-default hover:scale-105 duration-300">
+                    <div className="flex items-center gap-2">
+                      <div className="w-2 h-2 rounded-full shadow-sm" style={{ backgroundColor: entry.color }} />
+                      <span className="text-gray-700 font-medium truncate max-w-[70px]" title={entry.name}>{entry.name}</span>
+                    </div>
+                    <span className="font-bold text-[#0C2340]">{entry.value}%</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Mixed Chart - Level vs Rainfall */}
+          <div className="neu-card p-6 rounded-2xl animate-fade-in-up delay-400 hover-lift">
+            <h3 className="text-lg font-semibold text-[#0C2340] mb-6">Level (m) vs Rainfall (mm)</h3>
+            <div className="h-[200px] neu-pressed p-4 rounded-xl">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={levelRainfallData.length > 0 ? levelRainfallData : levelPrecipitationData}>
+                  <CartesianGrid strokeDasharray="3 3" opacity={0.1} />
+                  <XAxis dataKey="name" fontSize={10} tickLine={false} axisLine={false} />
+                  <YAxis yAxisId="left" fontSize={10} tickLine={false} axisLine={false} />
+                  <YAxis yAxisId="right" orientation="right" fontSize={10} tickLine={false} axisLine={false} />
+                  <Tooltip 
+                    contentStyle={{ backgroundColor: 'rgba(255, 255, 255, 0.95)', borderRadius: '12px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+                  />
+                  <Bar 
+                    yAxisId="right" 
+                    dataKey="rainfall" 
+                    fill="#3B82F6" 
+                    opacity={0.3} 
+                    barSize={20} 
+                    radius={[4, 4, 0, 0]} 
+                    name="Rainfall (mm)" 
+                    animationDuration={2000}
+                  />
+                  <Line 
+                    yAxisId="left" 
+                    type="monotone" 
+                    dataKey="level" 
+                    stroke="#0066A1" 
+                    strokeWidth={3} 
+                    dot={{ r: 3, fill: "#0066A1" }} 
+                    name="Water Level (m)" 
+                    animationDuration={2000}
+                    animationBegin={500}
+                  />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+
+           {/* Alert Severity Pyramid */}
+           <div className="neu-card p-6 rounded-2xl animate-fade-in-up delay-500 hover-lift">
+            <h3 className="text-lg font-semibold text-[#0C2340] mb-6">Alert Severity Count</h3>
+            <div className="flex flex-col items-center justify-center h-[200px] gap-2.5">
+               {alertSeverityData.map((item, index) => (
+                 <div 
+                  key={index} 
+                  className="h-9 flex items-center justify-center text-white font-medium shadow-md transition-all hover:scale-105 cursor-pointer relative overflow-hidden animate-slide-in-right"
+                  style={{ 
+                    width: `${35 + (index + 1) * 18}%`, 
+                    backgroundColor: item.fill,
+                    borderRadius: '8px',
+                    boxShadow: 'inset 0 2px 4px rgba(255,255,255,0.3), 0 4px 6px rgba(0,0,0,0.1)',
+                    animationDelay: `${index * 150 + 500}ms`,
+                    opacity: 0,
+                    animationFillMode: 'forwards'
+                  }}
+                >
+                  <span className="z-10 text-sm drop-shadow-md">{item.name}: {item.value}</span>
+                 </div>
+               ))}
+               <p className="text-xs text-center text-gray-500 mt-2 font-medium">Active Alerts by Priority</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Third Row: Radar Chart & Volume by Gateway */}
+        <div className="grid lg:grid-cols-3 gap-6">
+           <div className="neu-card p-6 rounded-2xl animate-fade-in-up delay-600 hover-lift">
+            <h3 className="text-lg font-semibold text-[#0C2340] mb-6">Gateway Comparison</h3>
+            <div className="h-[250px] neu-flat rounded-full p-4 flex items-center justify-center">
+              <ResponsiveContainer width="100%" height="100%">
+                <RadarChart cx="50%" cy="50%" outerRadius="75%" data={siteComparisonData}>
+                  <PolarGrid stroke="#e2e8f0" />
+                  <PolarAngleAxis dataKey="subject" fontSize={11} tick={{ fill: '#475569', fontSize: 10 }} />
+                  <PolarRadiusAxis angle={30} domain={[0, 150]} opacity={0} />
+                  <Radar name="Gateway 1" dataKey="SiteA" stroke="#0066A1" strokeWidth={2} fill="#0066A1" fillOpacity={0.4} animationDuration={1500} />
+                  <Radar name="Gateway 2" dataKey="SiteB" stroke="#10B981" strokeWidth={2} fill="#10B981" fillOpacity={0.4} animationDuration={1500} animationBegin={300} />
+                  <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '10px' }} />
+                  <Tooltip 
+                    contentStyle={{ backgroundColor: 'rgba(255, 255, 255, 0.95)', borderRadius: '12px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+                  />
+                </RadarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+
+          <div className="neu-card p-6 rounded-2xl lg:col-span-2 animate-fade-in-up delay-700 hover-lift">
+            <h3 className="text-lg font-semibold text-[#0C2340] mb-6">Data Transmission by Gateway</h3>
+            <div className="h-[250px] neu-pressed p-4 rounded-xl">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={gatewayTransmissionData}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} opacity={0.1} />
+                  <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#64748B', fontSize: 12 }} dy={10} />
+                  <YAxis axisLine={false} tickLine={false} tick={{ fill: '#64748B', fontSize: 12 }} />
+                  <Tooltip 
+                    cursor={{fill: 'rgba(0,0,0,0.03)'}}
+                    contentStyle={{ backgroundColor: 'rgba(255, 255, 255, 0.95)', borderRadius: '12px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
+                  />
+                  <Bar dataKey="value" radius={[6, 6, 0, 0]} barSize={60} name="Readings" animationDuration={1500}>
+                    {gatewayTransmissionData.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={index === 0 ? '#0066A1' : '#10B981'} className="hover:opacity-80 transition-opacity cursor-pointer" />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        </div>
+      </div>
+    </Layout>
+  );
+}
