@@ -256,13 +256,9 @@ export default function Projects() {
               <p className="text-[#9499b7] mb-6">
                 Create your first project to start monitoring your devices
               </p>
-              <button
-                onClick={() => setShowCreateForm(true)}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl neu-btn neu-accent-teal text-[#FFFDF7] font-medium transition-all"
-              >
-                <Plus className="w-5 h-5" />
-                Create Your First Project
-              </button>
+              <p className="text-sm text-[#9499b7]">
+                Ask an administrator to configure the first monitored asset.
+              </p>
             </div>
           </div>
         )}

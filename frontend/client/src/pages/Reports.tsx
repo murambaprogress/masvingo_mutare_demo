@@ -171,7 +171,7 @@ function sanitizeCanvasClone(doc: Document) {
 
   doc.querySelectorAll<HTMLElement>("[class*='backdrop-blur'], [style*='backdrop-filter'], [style*='filter']").forEach((el) => {
     el.style.backdropFilter = "none";
-    el.style.webkitBackdropFilter = "none";
+    el.style.setProperty("-webkit-backdrop-filter", "none");
     el.style.filter = "none";
   });
 
@@ -304,7 +304,7 @@ function createPdfExportTarget(source: HTMLElement) {
   });
   clone.querySelectorAll<HTMLElement>("[class*='backdrop-blur'], [style*='backdrop-filter'], [style*='filter']").forEach((el) => {
     el.style.backdropFilter = "none";
-    el.style.webkitBackdropFilter = "none";
+    el.style.setProperty("-webkit-backdrop-filter", "none");
     el.style.filter = "none";
   });
 

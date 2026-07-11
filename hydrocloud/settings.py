@@ -142,9 +142,7 @@ USE_TZ = True
 # Static files
 STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'collected_static'
-STATICFILES_DIRS = [
-    BASE_DIR / 'staticfiles',
-]
+STATICFILES_DIRS = [path for path in [BASE_DIR / 'staticfiles'] if path.exists()]
 
 # Default primary key field type
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
