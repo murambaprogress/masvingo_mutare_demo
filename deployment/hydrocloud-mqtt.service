@@ -1,0 +1,25 @@
+[Unit]
+Description=HydroCloud MQTT Listeners
+After=network.target redis.service mysql.service hydrocloud.service
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/hydrocloud_django
+Environment="PATH=/var/www/hydrocloud_django/.venv/bin"
+EnvironmentFile=/var/www/hydrocloud_django/.env
+ExecStart=/var/www/hydrocloud_django/.venv/bin/python manage.py run_mqtt_listeners
+Restart=always
+RestartSec=5
+
+# Logging
+StandardOutput=append:/var/log/hydrocloud/mqtt-listeners.log
+StandardError=append:/var/log/hydrocloud/mqtt-listeners-error.log
+
+# Security hardening
+PrivateTmp=true
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

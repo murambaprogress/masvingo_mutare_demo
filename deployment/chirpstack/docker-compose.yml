@@ -1,0 +1,75 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: chirpstack-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${CHIRPSTACK_DB_NAME}
+      POSTGRES_USER: ${CHIRPSTACK_DB_USER}
+      POSTGRES_PASSWORD: ${CHIRPSTACK_DB_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "${CHIRPSTACK_DB_PORT:-5433}:5432"
+
+  redis:
+    image: redis:7
+    container_name: chirpstack-redis
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+    command: ["redis-server", "--save", "", "--appendonly", "yes"]
+    ports:
+      - "${CHIRPSTACK_REDIS_PORT:-6380}:6379"
+
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: chirpstack-mosquitto
+    restart: unless-stopped
+    volumes:
+      - ./config/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - mosquitto_data:/mosquitto/data
+      - mosquitto_log:/mosquitto/log
+    ports:
+      - "${CHIRPSTACK_MQTT_PORT:-1885}:1883"
+
+  chirpstack:
+    image: chirpstack/chirpstack:4
+    container_name: chirpstack-app
+    restart: unless-stopped
+    depends_on:
+      - postgres
+      - redis
+      - mosquitto
+    command: ["--config", "/etc/chirpstack"]
+    environment:
+      CHIRPSTACK_DB_NAME: ${CHIRPSTACK_DB_NAME}
+      CHIRPSTACK_DB_USER: ${CHIRPSTACK_DB_USER}
+      CHIRPSTACK_DB_PASSWORD: ${CHIRPSTACK_DB_PASSWORD}
+      CHIRPSTACK_API_SECRET: ${CHIRPSTACK_API_SECRET}
+      CHIRPSTACK_JWT_SECRET: ${CHIRPSTACK_JWT_SECRET}
+      CHIRPSTACK_MQTT_USERNAME: ${CHIRPSTACK_MQTT_USERNAME}
+      CHIRPSTACK_MQTT_PASSWORD: ${CHIRPSTACK_MQTT_PASSWORD}
+    ports:
+      - "${CHIRPSTACK_HTTP_PORT:-8080}:8080"
+    volumes:
+      - ./config/chirpstack.toml:/etc/chirpstack/chirpstack.toml:ro
+
+  chirpstack-gateway-bridge:
+    image: chirpstack/chirpstack-gateway-bridge:4
+    container_name: chirpstack-gateway-bridge
+    restart: unless-stopped
+    depends_on:
+      - mosquitto
+    volumes:
+      - ./config/chirpstack-gateway-bridge.toml:/etc/chirpstack-gateway-bridge/chirpstack-gateway-bridge.toml:ro
+    ports:
+      - "${LORAWAN_FORWARDER_PORT:-1700}:1700/udp"
+
+volumes:
+  postgres_data:
+  redis_data:
+  mosquitto_data:
+  mosquitto_log:

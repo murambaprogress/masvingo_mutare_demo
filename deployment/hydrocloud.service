@@ -1,0 +1,25 @@
+[Unit]
+Description=HydroCloud Django Daphne Server
+After=network.target redis.service mysql.service
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/hydrocloud_django
+Environment="PATH=/var/www/hydrocloud_django/.venv/bin"
+EnvironmentFile=/var/www/hydrocloud_django/.env
+ExecStart=/var/www/hydrocloud_django/.venv/bin/daphne -b 127.0.0.1 -p 8001 hydrocloud.asgi:application
+Restart=always
+RestartSec=5
+
+# Logging
+StandardOutput=append:/var/log/hydrocloud/daphne.log
+StandardError=append:/var/log/hydrocloud/daphne-error.log
+
+# Security hardening
+PrivateTmp=true
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

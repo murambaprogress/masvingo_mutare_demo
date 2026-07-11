@@ -1,0 +1,17 @@
+[Unit]
+Description=HydroCloud TUF2000B Flow Meter Poller
+After=network.target chirpstack.service
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/var/www/hydrocloud_django
+ExecStart=/var/www/hydrocloud_django/.venv/bin/python manage.py poll_tuf2000b --all --interval 240
+Restart=always
+RestartSec=10
+StandardOutput=append:/var/www/hydrocloud_django/logs/poller.log
+StandardError=append:/var/www/hydrocloud_django/logs/poller.log
+Environment=DJANGO_SETTINGS_MODULE=hydrocloud.settings
+
+[Install]
+WantedBy=multi-user.target
