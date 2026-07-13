@@ -1,6 +1,6 @@
 # Backend architecture
 
-I designed this architecture to keep telemetry ingestion, digital-twin state, forecasting, AI reporting, and user access within explicit technical boundaries.
+We designed this architecture to keep telemetry ingestion, digital-twin state, forecasting, AI reporting, and user access within explicit technical boundaries.
 
 | Item | Implementation |
 |---|---|

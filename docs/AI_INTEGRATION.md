@@ -2,7 +2,7 @@
 
 ## Status
 
-I have implemented the MVP forecast service, authenticated endpoints, fixed analysis presets, Qwen2 report generation, scope-fenced chat, deterministic navigation, response validation, caching, throttling, frontend views, and tests in this repository.
+We have implemented the MVP forecast service, authenticated endpoints, fixed analysis presets, Qwen2 report generation, scope-fenced chat, deterministic navigation, response validation, caching, throttling, frontend views, and tests in this repository.
 
 ## Implemented data flow
 
@@ -19,7 +19,7 @@ flowchart LR
   UI --> H[Human review]
 ```
 
-My backend performs bounded predefined telemetry queries and passes only compact computed context to Ollama. I do not give the model database credentials or permission to execute generated SQL or directly control pumps, valves, gateways, or alarms.
+Our backend performs bounded predefined telemetry queries and passes only compact computed context to Ollama. We do not give the model database credentials or permission to execute generated SQL or directly control pumps, valves, gateways, or alarms.
 
 ## Input contract
 

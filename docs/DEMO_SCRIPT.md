@@ -1,6 +1,6 @@
 # Five-minute demo script
 
-I use this sequence to demonstrate my working implementation:
+We use this sequence to demonstrate our working implementation:
 
 1. **Architecture:** Show sensor → gateway → ingestion → database → API/WebSocket → dashboard.
 2. **Authentication:** Sign in and show role- and project-scoped API access.

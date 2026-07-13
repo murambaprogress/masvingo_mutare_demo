@@ -42,4 +42,4 @@ Do not invent feedback. Record participant role (not unnecessary personal detail
 
 ## AI validation
 
-I have unit-tested the implemented forecast bounds, empty-data handling, deterministic navigation, and off-topic fencing. Before relying on predictions for high-impact operational decisions, I will add chronological evaluation results, baseline comparisons, error and false-alarm analysis, pinned model-version evidence, and formal water-domain expert review.
+We have unit-tested the implemented forecast bounds, empty-data handling, deterministic navigation, and off-topic fencing. Before relying on predictions for high-impact operational decisions, we will add chronological evaluation results, baseline comparisons, error and false-alarm analysis, pinned model-version evidence, and formal water-domain expert review.

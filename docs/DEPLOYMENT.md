@@ -1,6 +1,6 @@
 # Technical deployment
 
-I deploy HydroTwin AI using the following service topology and operational controls.
+We deploy HydroTwin AI using the following service topology and operational controls.
 
 ## Topology
 

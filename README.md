@@ -2,15 +2,15 @@
 
 **An AI-Powered Digital Twin Platform for Smart Water Management in City Councils and Agriculture**
 
-HydroTwin AI is my working water telemetry and digital-twin platform, demonstrated through Masvingo and Mutare configurations in Zimbabwe. I built it to connect tank-level and flow sensors to operational dashboards so authorised teams can monitor infrastructure, inspect history, receive alarms, produce forecasts, and generate grounded operational reports.
+HydroTwin AI is our working water telemetry and digital-twin platform, demonstrated through Masvingo and Mutare configurations in Zimbabwe. We built it to connect tank-level and flow sensors to operational dashboards so authorised teams can monitor infrastructure, inspect history, receive alarms, produce forecasts, and generate grounded operational reports.
 
 > Current maturity: working IoT monitoring MVP with database-grounded forecasts, local Ollama/Qwen2 reports, and a fenced water-monitoring assistant. Forecasts are advisory baselines and require human review.
 
 ## Technical objective
 
-I designed HydroTwin AI to consolidate distributed tank-level, flow, gateway-health, alarm, and asset-configuration data into one real-time technical platform. My implementation provides the ingestion, persistence, API, live-update, visualisation, forecasting, AI-assistance, and audit layers needed for monitored water infrastructure.
+We designed HydroTwin AI to consolidate distributed tank-level, flow, gateway-health, alarm, and asset-configuration data into one real-time technical platform. Our implementation provides the ingestion, persistence, API, live-update, visualisation, forecasting, AI-assistance, and audit layers needed for monitored water infrastructure.
 
-## What I have implemented
+## What we have implemented
 
 - MQTT ingestion from radar/analogue gateways and LoRaWAN ingestion through ChirpStack
 - Digital records for tanks, gateways, level sensors, and flowmeters
@@ -50,9 +50,9 @@ More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Data and AI method
 
-My application processes timestamped telemetry supplied by installed sensors and gateways. I use a deterministic hourly baseline to produce bounded level forecasts, uncertainty indicators, slopes, and projected critical-level times. I run Qwen2 locally through Ollama and provide it only compact, computed telemetry context for structured reports and fenced monitoring answers. The model cannot execute SQL, control equipment, accept arbitrary analysis types, or navigate outside approved system routes. See [docs/AI_INTEGRATION.md](docs/AI_INTEGRATION.md) and [docs/DATA_AND_AI.md](docs/DATA_AND_AI.md).
+Our application processes timestamped telemetry supplied by installed sensors and gateways. We use a deterministic hourly baseline to produce bounded level forecasts, uncertainty indicators, slopes, and projected critical-level times. We run Qwen2 locally through Ollama and provide it only compact, computed telemetry context for structured reports and fenced monitoring answers. The model cannot execute SQL, control equipment, accept arbitrary analysis types, or navigate outside approved system routes. See [docs/AI_INTEGRATION.md](docs/AI_INTEGRATION.md) and [docs/DATA_AND_AI.md](docs/DATA_AND_AI.md).
 
-## How I run the project locally
+## How we run the project locally
 
 Prerequisites: Python 3.10+, MySQL 8+, Redis 6+, and Node.js 20+.
 
@@ -65,7 +65,7 @@ python manage.py migrate
 python manage.py runserver
 ```
 
-For my local AI reports and fenced assistant:
+For our local AI reports and fenced assistant:
 
 ```bash
 curl -fsSL https://ollama.com/install.sh | sh
@@ -80,7 +80,7 @@ npm ci
 npm run dev
 ```
 
-I keep the deployed `/debug` application source in `frontend_debug/`; it uses the Vite base path `/debug/`.
+We keep the deployed `/debug` application source in `frontend_debug/`; it uses the Vite base path `/debug/`.
 
 Configure safe local credentials in `.env`; never commit that file. MQTT and ChirpStack services are optional for UI/API review and required for live sensor ingestion.
 
@@ -92,19 +92,19 @@ SECURE_SSL_REDIRECT=False python manage.py test api ingestion realtime mutare
 cd frontend && npm run check && npm run build
 ```
 
-I record test results and known technical gaps in [docs/TESTING.md](docs/TESTING.md) and [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
+We record test results and known technical gaps in [docs/TESTING.md](docs/TESTING.md) and [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
 
 ## Deployment
 
-I keep deployment configuration in `deployment/` and document my hosting topology, monitoring, recovery, connectivity, and release stages in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+We keep deployment configuration in `deployment/` and document our hosting topology, monitoring, recovery, connectivity, and release stages in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Demo environments
 
-I provide temporary judge/demo access in [docs/DEMO_ACCESS.md](docs/DEMO_ACCESS.md). I restrict these accounts to demonstration use and will rotate or disable them after evaluation.
+We provide temporary judge/demo access in [docs/DEMO_ACCESS.md](docs/DEMO_ACCESS.md). We restrict these accounts to demonstration use and will rotate or disable them after evaluation.
 
 ## Team
 
-I own and lead the HydroTwin AI project. I developed the IoT and backend systems while working with the following technical team members:
+We develop HydroTwin AI as the following technical team:
 
 | Team member | Role | Contact |
 |---|---|---|
