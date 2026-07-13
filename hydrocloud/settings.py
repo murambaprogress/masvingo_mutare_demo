@@ -142,7 +142,9 @@ USE_TZ = True
 # Static files
 STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'collected_static'
-STATICFILES_DIRS = [path for path in [BASE_DIR / 'staticfiles'] if path.exists()]
+STATICFILES_DIRS = [
+    BASE_DIR / 'staticfiles',
+]
 
 # Default primary key field type
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
@@ -211,6 +213,12 @@ MQTT_CONFIG = {
 }
 
 ENABLE_LORAWAN_GATEWAY = os.getenv('ENABLE_LORAWAN_GATEWAY', 'False').lower() in ('true', '1', 'yes')
+
+# Local Ollama service used by authenticated AI analytics endpoints.
+OLLAMA_BASE_URL = os.getenv('OLLAMA_BASE_URL', 'http://127.0.0.1:11434')
+OLLAMA_MODEL = os.getenv('OLLAMA_MODEL', 'qwen2:1.5b')
+OLLAMA_CHAT_MODEL = os.getenv('OLLAMA_CHAT_MODEL', 'qwen2:1.5b')
+OLLAMA_TIMEOUT_SECONDS = int(os.getenv('OLLAMA_TIMEOUT_SECONDS', '120'))
 
 LORAWAN_MQTT_CONFIG = {
     'ENABLED': ENABLE_LORAWAN_GATEWAY,

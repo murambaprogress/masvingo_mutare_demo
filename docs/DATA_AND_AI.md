@@ -8,21 +8,22 @@ Files under `frontend/client/src/data/sample/` are synthetic samples used for in
 
 Potential quality limitations include calibration error, drift, missing packets, duplicate payloads, clock skew, gateway outages, incorrect tank geometry, and incomplete maintenance records. Raw payload retention and calibrated fields support later audit and correction.
 
-## AI integration status
+## AI implementation status
 
-An Ollama-hosted Qwen2 module is actively being integrated but is not included in this repository version. Present functionality includes deterministic calibration, thresholds, aggregation, health scoring, and trend visualisation. These are useful analytics but are not claimed as machine learning.
+The repository includes an Ollama-hosted Qwen2 integration, deterministic hourly baseline forecasting, authenticated AI endpoints, fixed analysis presets, grounded structured reports, and a fenced monitoring/navigation assistant. Qwen2 runs locally and receives bounded computed context rather than database credentials or unrestricted database access.
 
-The integration is designed to address patterns that fixed thresholds cannot describe well:
+The implemented MVP provides:
 
-- multi-horizon tank-level and depletion-time forecasting;
-- anomaly detection for possible leakage, sensor faults, or unusual demand;
-- ranked recommendations for pumping, inspection, or irrigation scheduling.
+- 6-, 12-, and 24-hour tank-level baseline forecasts;
+- trend, confidence, baseline-error, uncertainty, and projected critical-level indicators;
+- grounded summaries, risk notes, data-quality notes, and ranked human-review actions;
+- restricted chatbot answers for database-backed water monitoring and approved navigation.
 
-Qwen2 will receive bounded, read-only, structured time-series summaries rather than unrestricted database access. Responses must conform to a versioned JSON schema containing horizon, predicted value, confidence/uncertainty, anomaly score, evidence fields, recommended review action, model identifier, and generation timestamp. See `AI_INTEGRATION.md` for the technical contract.
+Qwen2 receives bounded, read-only, structured time-series summaries rather than unrestricted database access. Report responses are validated against required keys; invalid or timed-out responses fail closed while deterministic forecasts remain available. See `AI_INTEGRATION.md` for the technical contract.
 
-## Proposed validation gate
+## Validation requirements
 
-Before an AI feature is labelled operational, the team will:
+Before forecasts are used for operational decisions, the team will:
 
 1. Establish naive persistence and seasonal baselines.
 2. Split evaluation data chronologically to avoid future-data leakage.

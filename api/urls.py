@@ -7,10 +7,16 @@ from rest_framework.authtoken.views import obtain_auth_token
 from . import views
 from . import admin_views
 from . import billing_views
+from . import ai_views
 
 app_name = 'api'
 
 urlpatterns = [
+    # AI-assisted, database-grounded forecasts and reports
+    path('ai/status', ai_views.ai_status, name='ai_status'),
+    path('ai/forecast-report', ai_views.ai_forecast_report, name='ai_forecast_report'),
+    path('ai/chat', ai_views.ai_chat, name='ai_chat'),
+
     # Auth / Registration
     path('auth/register', views.register, name='register'),
     path('auth/login', views.login_user, name='login'),

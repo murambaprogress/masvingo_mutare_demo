@@ -1,0 +1,841 @@
+/* Neumorphism Login Form */
+
+.login-container {
+    width: 100%;
+    max-width: 420px;
+}
+
+/* ── Two-column page layout ─────────────────────────────── */
+.page-wrapper {
+    display: flex;
+    width: 100%;
+    height: 100vh;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+/* Left info panel */
+.info-panel {
+    flex: 1;
+    align-self: stretch;
+    background: #e0e5ec;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 30px;
+}
+
+/* Outer info card — mirrors .login-card */
+.info-card {
+    background: #e0e5ec;
+    border-radius: 24px;
+    padding: 36px 32px;
+    box-shadow:
+        20px 20px 60px #bec3cf,
+        -20px -20px 60px #edf0f4;
+    max-width: 680px;
+    width: 100%;
+    position: relative;
+    transition: all 0.3s ease;
+}
+
+.info-card:hover {
+    transform: translateY(-5px);
+    box-shadow:
+        12px 12px 30px #bec3cf,
+        -12px -12px 30px #edf0f4;
+}
+
+.info-title {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #3d4468;
+    line-height: 1.25;
+    margin-bottom: 20px;
+}
+
+.info-title .accent {
+    color: #cc0000;
+}
+
+.info-desc {
+    color: #9499b7;
+    font-size: 14px;
+    margin-bottom: 14px;
+    line-height: 1.75;
+}
+
+.features-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-top: 28px;
+}
+
+/* Feature cards — neumorphic raised style (matches login-card design) */
+.feature-card {
+    background: #e0e5ec;
+    border-radius: 15px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 14px;
+    color: #3d4468;
+    font-weight: 500;
+    line-height: 1.4;
+    position: relative;
+    box-shadow:
+        8px 8px 20px #bec3cf,
+        -8px -8px 20px #edf0f4;
+    transition: all 0.3s ease;
+    cursor: default;
+    overflow: hidden;
+}
+
+.feature-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(237, 240, 244, 0.4), transparent);
+    transition: left 0.5s ease;
+}
+
+.feature-card:hover {
+    transform: translateY(-3px);
+    box-shadow:
+        12px 12px 30px #bec3cf,
+        -12px -12px 30px #edf0f4;
+}
+
+.feature-card:hover::before {
+    left: 100%;
+}
+
+.feature-card:active {
+    transform: translateY(0);
+    box-shadow:
+        inset 4px 4px 10px #bec3cf,
+        inset -4px -4px 10px #edf0f4;
+}
+
+/* Feature icon — neumorphic inset circle (matches .neu-icon hover pattern) */
+.feature-icon {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    background: #e0e5ec;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #6c7293;
+    box-shadow:
+        inset 4px 4px 8px #bec3cf,
+        inset -4px -4px 8px #edf0f4;
+    transition: all 0.3s ease;
+}
+
+.feature-card:hover .feature-icon {
+    box-shadow:
+        4px 4px 10px #bec3cf,
+        -4px -4px 10px #edf0f4;
+    transform: scale(1.05);
+}
+
+.feature-icon svg {
+    width: 20px;
+    height: 20px;
+}
+
+/* Right login panel */
+.login-panel {
+    align-self: stretch;
+    background: #e0e5ec;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+    min-width: 460px;
+}
+
+/* ── Responsive: stack vertically on small screens ───────── */
+@media (max-width: 900px) {
+    .page-wrapper {
+        flex-direction: column;
+    }
+    .info-panel {
+        padding: 40px 24px;
+    }
+    .info-card {
+        padding: 35px 25px;
+    }
+    .login-panel {
+        min-width: unset;
+        width: 100%;
+        padding: 40px 16px;
+    }
+    .features-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+/* ── Mobile: hide info panel, show only login card ───────── */
+@media (max-width: 600px) {
+    .info-panel {
+        display: none;
+    }
+    .login-panel {
+        flex: 1;
+        padding: 24px 16px;
+    }
+}
+
+.login-card {
+    background: #e0e5ec;
+    border-radius: 24px;
+    padding: 36px 32px;
+    box-shadow:
+        20px 20px 60px #bec3cf,
+        -20px -20px 60px #edf0f4;
+    position: relative;
+    transition: all 0.3s ease;
+}
+
+.login-card:hover {
+    transform: translateY(-5px);
+    box-shadow:
+        12px 12px 30px #bec3cf,
+        -12px -12px 30px #edf0f4;
+}
+
+.login-header {
+    text-align: center;
+    margin-bottom: 28px;
+}
+
+.neu-icon {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 18px;
+    background: #e0e5ec;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow:
+        8px 8px 20px #bec3cf,
+        -8px -8px 20px #edf0f4;
+    transition: all 0.3s ease;
+}
+
+/* Council logo override */
+.logo-icon {
+    width: 120px;
+    height: 120px;
+    margin: 0 auto 14px;
+    background: #e0e5ec;
+    border-radius: 50%;
+    box-shadow:
+        8px 8px 20px #bec3cf,
+        -8px -8px 20px #edf0f4;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: box-shadow 0.3s ease, transform 0.3s ease;
+}
+
+.logo-icon:hover {
+    box-shadow:
+        12px 12px 30px #bec3cf,
+        -12px -12px 30px #edf0f4;
+    transform: translateY(-3px);
+}
+
+.council-logo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.logo-icon:hover .council-logo {
+    transform: scale(1.05);
+}
+
+/* Fallback monogram shown when logo.png is missing */
+.logo-fallback {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: #e0e5ec;
+    box-shadow:
+        8px 8px 20px #bec3cf,
+        -8px -8px 20px #edf0f4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    font-weight: 700;
+    color: #6c7293;
+    letter-spacing: 2px;
+    user-select: none;
+}
+
+.neu-icon:hover {
+    box-shadow:
+        4px 4px 10px #bec3cf,
+        -4px -4px 10px #edf0f4,
+        inset 4px 4px 10px #bec3cf,
+        inset -4px -4px 10px #edf0f4;
+}
+
+.icon-inner {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #6c7293;
+}
+
+.icon-inner svg {
+    width: 100%;
+    height: 100%;
+}
+
+.login-header h2 {
+    color: #3d4468;
+    font-size: 1.4rem;
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+
+.login-header p {
+    color: #9499b7;
+    font-size: 12px;
+    font-weight: 400;
+}
+
+/* Neumorphic Input Styles */
+.form-group {
+    margin-bottom: 18px;
+    position: relative;
+}
+
+.neu-input {
+    position: relative;
+    background: #e0e5ec;
+    border-radius: 15px;
+    box-shadow:
+        inset 8px 8px 16px #bec3cf,
+        inset -8px -8px 16px #edf0f4;
+    transition: all 0.3s ease;
+}
+
+.neu-input:focus-within {
+    box-shadow:
+        inset 4px 4px 8px #bec3cf,
+        inset -4px -4px 8px #edf0f4;
+}
+
+.neu-input input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    padding: 15px 20px;
+    padding-left: 50px;
+    color: #3d4468;
+    font-size: 13px;
+    font-weight: 500;
+    outline: none;
+    transition: all 0.3s ease;
+}
+
+.neu-input input::placeholder {
+    color: transparent;
+}
+
+.neu-input label {
+    position: absolute;
+    left: 50px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #9499b7;
+    font-size: 13px;
+    font-weight: 400;
+    pointer-events: none;
+    transition: all 0.3s ease;
+}
+
+.neu-input input:focus + label,
+.neu-input input:not(:placeholder-shown) + label {
+    top: 0;
+    left: 14px;
+    transform: translateY(-50%);
+    font-size: 10px;
+    background: #e0e5ec;
+    padding: 0 5px;
+    border-radius: 4px;
+    opacity: 1;
+    color: #6c7293;
+    pointer-events: none;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+}
+
+.input-icon {
+    position: absolute;
+    left: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 20px;
+    height: 20px;
+    color: #9499b7;
+    transition: all 0.3s ease;
+}
+
+.input-icon svg {
+    width: 100%;
+    height: 100%;
+}
+
+.neu-input:focus-within .input-icon {
+    color: #6c7293;
+}
+
+/* Password Toggle */
+.password-group {
+    padding-right: 50px;
+}
+
+.neu-toggle {
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: #e0e5ec;
+    border: none;
+    width: 35px;
+    height: 35px;
+    border-radius: 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #9499b7;
+    box-shadow:
+        8px 8px 20px #bec3cf,
+        -8px -8px 20px #edf0f4;
+    transition: all 0.3s ease;
+}
+
+.neu-toggle:hover {
+    color: #6c7293;
+    transform: translateY(-50%) translateY(-1px);
+    box-shadow:
+        12px 12px 30px #bec3cf,
+        -12px -12px 30px #edf0f4;
+}
+
+.neu-toggle:active {
+    transform: translateY(-50%);
+    box-shadow:
+        inset 4px 4px 10px #bec3cf,
+        inset -4px -4px 10px #edf0f4;
+}
+
+.neu-toggle svg {
+    width: 18px;
+    height: 18px;
+}
+
+.eye-closed {
+    display: none;
+}
+
+.neu-toggle.show-password .eye-open {
+    display: none;
+}
+
+.neu-toggle.show-password .eye-closed {
+    display: block;
+}
+
+/* Form Options */
+.form-options {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.remember-wrapper {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+}
+
+.remember-wrapper input[type="checkbox"] {
+    display: none;
+}
+
+.checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    user-select: none;
+    color: #6c7293;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.neu-checkbox {
+    width: 22px;
+    height: 22px;
+    background: #e0e5ec;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow:
+        4px 4px 10px #bec3cf,
+        -4px -4px 10px #edf0f4;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.remember-wrapper input[type="checkbox"]:checked + .checkbox-label .neu-checkbox {
+    box-shadow:
+        inset 4px 4px 10px #bec3cf,
+        inset -4px -4px 10px #edf0f4;
+}
+
+.neu-checkbox svg {
+    width: 14px;
+    height: 14px;
+    color: #00c896;
+    opacity: 0;
+    transform: scale(0);
+    transition: all 0.3s ease;
+}
+
+.remember-wrapper input[type="checkbox"]:checked + .checkbox-label .neu-checkbox svg {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.forgot-link {
+    color: #6c7293;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 500;
+    transition: color 0.3s ease;
+}
+
+.forgot-link:hover {
+    color: #3d4468;
+}
+
+/* Neumorphic Button */
+.neu-button {
+    width: 100%;
+    background: #e0e5ec;
+    border: none;
+    border-radius: 15px;
+    padding: 14px 28px;
+    color: #3d4468;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    position: relative;
+    margin-bottom: 20px;
+    box-shadow:
+        8px 8px 20px #bec3cf,
+        -8px -8px 20px #edf0f4;
+    transition: all 0.3s ease;
+    overflow: hidden;
+}
+
+.neu-button::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(237, 240, 244, 0.4), transparent);
+    transition: left 0.5s ease;
+}
+
+.neu-button:hover {
+    transform: translateY(-2px);
+    box-shadow:
+        12px 12px 30px #bec3cf,
+        -12px -12px 30px #edf0f4;
+}
+
+.neu-button:hover::before {
+    left: 100%;
+}
+
+.neu-button:active {
+    transform: translateY(0);
+    box-shadow:
+        inset 4px 4px 10px #bec3cf,
+        inset -4px -4px 10px #edf0f4;
+}
+
+.btn-text {
+    position: relative;
+    z-index: 1;
+    transition: opacity 0.3s ease;
+}
+
+.btn-loader {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.neu-spinner {
+    width: 20px;
+    height: 20px;
+    border: 3px solid #bec3cf;
+    border-top: 3px solid #6c7293;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.neu-button.loading .btn-text {
+    opacity: 0;
+}
+
+.neu-button.loading .btn-loader {
+    opacity: 1;
+}
+
+/* Divider */
+.divider {
+    display: flex;
+    align-items: center;
+    margin: 30px 0;
+    gap: 16px;
+}
+
+.divider-line {
+    flex: 1;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #bec3cf, transparent);
+}
+
+.divider span {
+    color: #9499b7;
+    font-size: 13px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+/* Social Login */
+.social-login {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    margin-bottom: 30px;
+}
+
+.neu-social {
+    width: 50px;
+    height: 50px;
+    background: #e0e5ec;
+    border: none;
+    border-radius: 15px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #6c7293;
+    box-shadow:
+        8px 8px 20px #bec3cf,
+        -8px -8px 20px #edf0f4;
+    transition: all 0.3s ease;
+}
+
+.neu-social:hover {
+    transform: translateY(-2px);
+    box-shadow:
+        12px 12px 30px #bec3cf,
+        -12px -12px 30px #edf0f4;
+}
+
+.neu-social:active {
+    transform: translateY(0);
+    box-shadow:
+        inset 4px 4px 10px #bec3cf,
+        inset -4px -4px 10px #edf0f4;
+}
+
+.neu-social svg {
+    width: 22px;
+    height: 22px;
+}
+
+/* Signup Link */
+.signup-link {
+    text-align: center;
+}
+
+.signup-link p {
+    color: #9499b7;
+    font-size: 12px;
+}
+
+.signup-link a {
+    color: #6c7293;
+    text-decoration: none;
+    font-weight: 600;
+    transition: color 0.3s ease;
+}
+
+.signup-link a:hover {
+    color: #3d4468;
+}
+
+/* Error States */
+.error-message {
+    color: #ff3b5c;
+    font-size: 12px;
+    font-weight: 500;
+    margin-top: 8px;
+    margin-left: 20px;
+    opacity: 0;
+    transform: translateY(-10px);
+    transition: all 0.3s ease;
+}
+
+.error-message.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.form-group.error .neu-input {
+    box-shadow:
+        inset 8px 8px 16px #ffb8c4,
+        inset -8px -8px 16px #edf0f4,
+        0 0 0 2px #ff3b5c;
+}
+
+/* Success Message */
+.success-message {
+    display: none;
+    text-align: center;
+    padding: 40px 20px;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.5s ease;
+}
+
+.success-message.show {
+    display: block;
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.success-message .neu-icon {
+    background: #e0e5ec;
+    color: #00c896;
+    margin-bottom: 20px;
+}
+
+.success-message h3 {
+    color: #3d4468;
+    font-size: 1.5rem;
+    margin-bottom: 8px;
+}
+
+.success-message p {
+    color: #9499b7;
+    font-size: 14px;
+}
+
+/* Mobile Responsive */
+@media (max-width: 480px) {
+    body {
+        padding: 16px;
+    }
+
+    .login-card {
+        padding: 35px 25px;
+        border-radius: 20px;
+    }
+
+    .login-header h2 {
+        font-size: 1.75rem;
+    }
+
+    .neu-input input {
+        padding: 18px 20px;
+        padding-left: 50px;
+    }
+
+    .neu-input label {
+        left: 50px;
+    }
+
+    .form-options {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+    }
+}
+
+/* Floating credit — suspended in air */
+.credit-float {
+    position: fixed;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #e0e5ec;
+    color: #6c7293;
+    font-size: 11.5px;
+    font-weight: 500;
+    letter-spacing: 0.3px;
+    padding: 8px 24px;
+    border-radius: 15px;
+    box-shadow:
+        8px 8px 20px #bec3cf,
+        -8px -8px 20px #edf0f4;
+    white-space: nowrap;
+    user-select: none;
+    z-index: 100;
+    transition: all 0.3s ease;
+    overflow: hidden;
+    position: fixed;
+}
+
+.credit-float:hover {
+    transform: translateX(-50%) translateY(-2px);
+    box-shadow:
+        12px 12px 30px #bec3cf,
+        -12px -12px 30px #edf0f4;
+}
+
+/* No footer bar padding needed */

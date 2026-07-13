@@ -2,14 +2,13 @@
 
 ## Status
 
-Integration in progress. This document defines the intended technical boundary and completion evidence; it does not assert that the runtime or endpoints exist in the current commit.
+Implemented MVP. The repository includes the forecast service, authenticated endpoints, fixed analysis presets, Qwen2 report generation, scope-fenced chat, deterministic navigation, response validation, caching, throttling, frontend views, and tests.
 
-## Intended data flow
+## Implemented data flow
 
 ```mermaid
 flowchart LR
   DB[(Operational MySQL)] --> ETL[Validated window extraction]
-  WH[(Analytics warehouse)] --> ETL
   ETL --> FE[Feature and context builder]
   FE --> OL[Local Ollama runtime]
   OL --> Q[Qwen2 model]
@@ -20,7 +19,7 @@ flowchart LR
   UI --> H[Human review]
 ```
 
-The AI service will use a read-only database account or a bounded query service. It must not receive database credentials in prompts, execute generated SQL, or directly control pumps, valves, gateways, or alarms.
+The backend performs bounded predefined telemetry queries and passes only compact computed context to Ollama. The model does not receive database credentials, execute generated SQL, or directly control pumps, valves, gateways, or alarms.
 
 ## Input contract
 
@@ -35,7 +34,7 @@ Personal account, authentication, billing, and unrelated asset data must be excl
 
 ## Output contract
 
-The integration will require schema-valid JSON containing:
+The integration requires schema-valid JSON containing:
 
 - asset and model identifiers;
 - generated-at timestamp and forecast horizon;
@@ -56,16 +55,18 @@ Invalid JSON, missing fields, non-finite values, impossible ranges, stale inputs
 - Cache only versioned results and invalidate them when source data, calibration, or model version changes.
 - Restrict the service to the internal network and authenticated backend calls.
 
-## Completion criteria
+## Implemented controls
 
-The feature can be described as implemented only when the repository contains:
+1. Local-only Ollama configuration with separate report/chat model settings.
+2. Bounded hourly aggregation for five configured Masvingo tanks.
+3. Authenticated, project-scoped forecast, status, and chat endpoints.
+4. Three fixed report presets; unsupported analysis types are rejected.
+5. Fenced chatbot scope, approved route allowlist, input length cap, and request throttling.
+6. Deterministic fast paths for navigation and common monitoring questions.
+7. Required-key validation for Qwen2 report JSON and fail-closed error handling.
+8. Forecast/report caching and model keep-alive settings for response speed.
+9. Frontend rendering of uncertainty, confidence, errors, risks, and advisory warnings.
 
-1. Ollama/Qwen2 configuration and reproducible setup instructions.
-2. A bounded data/warehouse extraction service.
-3. Versioned input and output schemas.
-4. Authenticated forecast/anomaly endpoints.
-5. Prediction persistence and audit fields.
-6. Dashboard rendering with uncertainty and stale-data warnings.
-7. Unit, integration, timeout, malformed-output, and permission tests.
-8. Chronological baseline comparison and recorded validation metrics.
-9. Demonstration evidence using synthetic or authorised telemetry.
+## Remaining validation work
+
+Chronological comparison against additional seasonal baselines, persisted prediction audit records, load testing, and formal domain-expert accuracy evaluation remain required before high-impact operational reliance.

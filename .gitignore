@@ -11,6 +11,8 @@ node_modules/
 dist/
 collected_static/
 staticfiles/
+staticfiles_debug/
+staticfiles_mutare/
 logs/
 *.log
 *.pid
