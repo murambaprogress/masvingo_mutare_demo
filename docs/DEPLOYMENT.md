@@ -1,5 +1,7 @@
 # Technical deployment
 
+I deploy HydroTwin AI using the following service topology and operational controls.
+
 ## Topology
 
 - Field sensors connect to MQTT-capable or LoRaWAN gateways.

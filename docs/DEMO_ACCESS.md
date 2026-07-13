@@ -1,6 +1,6 @@
 # Demo access
 
-The following accounts are temporary, restricted demonstration accounts for technical review. Do not reuse these passwords elsewhere. Rotate or disable both accounts after the judging period.
+I provide the following temporary, restricted demonstration accounts for technical review. I do not use these passwords elsewhere, and I will rotate or disable both accounts after the judging period.
 
 ## Masvingo tank telemetry and HydroTwin AI
 
@@ -17,4 +17,4 @@ The HydroTwin AI page contains predefined database-grounded forecasts, Qwen2 rep
 - Username: `mutarecc@chirongocloud.com`
 - Password: `mutare#2026`
 
-These credentials provide demonstration access only and must not be used as production administrator credentials.
+I provide these credentials for demonstration access only; they are not production administrator credentials.

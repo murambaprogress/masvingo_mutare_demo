@@ -10,9 +10,9 @@ Potential quality limitations include calibration error, drift, missing packets,
 
 ## AI implementation status
 
-The repository includes an Ollama-hosted Qwen2 integration, deterministic hourly baseline forecasting, authenticated AI endpoints, fixed analysis presets, grounded structured reports, and a fenced monitoring/navigation assistant. Qwen2 runs locally and receives bounded computed context rather than database credentials or unrestricted database access.
+I implemented an Ollama-hosted Qwen2 integration, deterministic hourly baseline forecasting, authenticated AI endpoints, fixed analysis presets, grounded structured reports, and a fenced monitoring/navigation assistant. I run Qwen2 locally and provide bounded computed context rather than database credentials or unrestricted database access.
 
-The implemented MVP provides:
+My implemented MVP provides:
 
 - 6-, 12-, and 24-hour tank-level baseline forecasts;
 - trend, confidence, baseline-error, uncertainty, and projected critical-level indicators;
@@ -23,7 +23,7 @@ Qwen2 receives bounded, read-only, structured time-series summaries rather than 
 
 ## Validation requirements
 
-Before forecasts are used for operational decisions, the team will:
+Before forecasts are used for operational decisions, I will coordinate the following validation work with the technical team and water-domain operators:
 
 1. Establish naive persistence and seasonal baselines.
 2. Split evaluation data chronologically to avoid future-data leakage.

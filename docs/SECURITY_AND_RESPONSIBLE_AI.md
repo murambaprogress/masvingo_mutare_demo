@@ -9,7 +9,7 @@
 | Auditability | Raw gateway messages, readings, alarm events, gateway status, and relevant account/billing records are retained. Define retention periods. |
 | Validation | Django/DRF validation is present; security testing, dependency scanning, and rate-limit review are pre-deployment requirements. |
 | Availability | Health checks, service supervision, gateway status and backups are designed; restore and incident exercises remain required. |
-| AI oversight | No operational AI model is currently claimed. Future recommendations must show uncertainty, be logged, and require human approval. |
+| AI oversight | I use Qwen2 for grounded advisory reports and assistance, while deterministic code produces the numerical forecasts. I display uncertainty and retain human approval; neither component directly controls physical equipment. |
 | Bias/fairness | Evaluate missingness and error by asset/site so better-connected locations do not systematically receive better decisions. |
 | Misuse | Prevent unauthorised viewing, configuration changes, false operational certainty, and direct autonomous control. |
 
